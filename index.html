@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5eee9"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="My Planner">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg">
+<title>My 2027 Planner</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><p class="eyebrow">DITT ÅR, I DIN TAKT</p><h1>My 2027 Planner <span>✿</span></h1></div><div class="date" id="todayLabel"></div></header>
+<nav id="nav">
+<button class="active" data-tab="today">Idag</button><button data-tab="calendar">Kalender</button><button data-tab="study">Studieplan</button><button data-tab="trackers">Trackers</button><button data-tab="diary">Dagbok</button><button data-tab="stats">Statistik</button>
+</nav>
+<main>
+<section id="today" class="page active">
+<div class="welcome card"><div><p class="eyebrow">VÄLKOMMEN TILLBAKA</p><h2>En dag i taget.</h2><p>Planera, följ upp och kom ihåg det som är viktigt för dig.</p></div><div class="flower">✿</div></div>
+<div class="grid two">
+<div class="card"><p class="eyebrow">DIN NIVÅ</p><h2 id="level">Nivå 1</h2><div class="progress"><i id="xpbar"></i></div><p class="muted" id="xptext">0 XP</p></div>
+<div class="card"><p class="eyebrow">DAGENS AKTIVITETER</p><h2 id="todayMinutes">0 min</h2><p class="muted">Registrerad tid idag</p></div>
+</div>
+<div class="card"><h3>Snabbregistrera</h3><div class="formgrid"><label>Aktivitet<select id="activity"><option>Plugg</option><option>Stickning / virkning</option><option>Träning</option><option>Läsning</option><option>Vara ute</option><option>Kreativt</option><option>Egen aktivitet</option></select></label><label>Minuter<input id="minutes" type="number" min="1" placeholder="t.ex. 38"></label></div><label id="customWrap" class="hidden">Namn på aktivitet<input id="customActivity" placeholder="Vad gjorde du?"></label><label>Anteckning (valfritt)<input id="activityNote" placeholder="Lite om aktiviteten..."></label><p class="xp-preview" id="xpPreview">Du får 0 XP</p><button class="primary" id="saveActivity">Spara aktivitet</button></div>
+<div class="card"><div class="headingrow"><h3>Det här har du gjort</h3><span class="muted" id="entryCount">0 poster</span></div><div id="recentActivities" class="empty">Inget registrerat ännu. Lägg till din första aktivitet ovan!</div></div>
+</section>
+<section id="calendar" class="page"><div class="card"><div class="headingrow"><button class="soft" id="prevMonth">‹</button><h2 id="monthTitle">Januari 2027</h2><button class="soft" id="nextMonth">›</button></div><div class="calendar" id="calendarGrid"></div><p class="muted">Välj en dag för att se och skriva en anteckning.</p><div id="selectedDay"></div></div></section>
+<section id="study" class="page"><div class="card"><p class="eyebrow">SKOLA UTAN ONÖDIG STRESS</p><h2>Studieplan</h2><p class="muted">Lägg in ett prov och dela upp pluggandet i hanterbara pass. Planen är ett förslag som du kan ändra.</p><label>Ämne<input id="subject" placeholder="t.ex. Biologi"></label><label>Provdatum<input id="examDate" type="date" min="2027-01-01" max="2027-12-31"></label><label>Områden att plugga på<textarea id="topics" rows="3" placeholder="Skriv ett område per rad"></textarea></label><label>Hur säker känner du dig just nu?<select id="confidence"><option value="1">Osäker – behöver öva mer</option><option value="2" selected>Mittemellan</option><option value="3">Ganska säker</option></select></label><button class="primary" id="addExam">Skapa studieplan</button></div><div id="examList"></div></section>
+<section id="trackers" class="page"><div class="card"><h2>Vatten</h2><p class="muted">Registrera hur mycket du dricker. Du väljer själv om du vill ha ett dagsmål.</p><div class="big-number" id="waterTotal">0 ml</div><div class="formgrid"><label>Mängd (ml)<input type="number" id="waterAmount" placeholder="250"></label><label>Dagsmål (valfritt)<input type="number" id="waterGoal" placeholder="Inget mål"></label></div><button class="primary" id="addWater">Lägg till vatten</button><p class="muted" id="waterProgress"></p></div>
+<div class="card"><h2>Sömn</h2><div class="formgrid"><label>Läggdags<input type="time" id="bedtime"></label><label>Vaknade<input type="time" id="waketime"></label></div><label>Hur kändes sömnen?<select id="sleepQuality"><option>Sådär</option><option>Okej</option><option>Bra</option><option>Jättebra</option></select></label><button class="primary" id="saveSleep">Spara sömn</button><p class="muted" id="sleepStatus"></p></div>
+<div class="card"><h2>Humör</h2><p>Hur känns dagen?</p><div class="moods" id="moods"><button data-mood="😊">😊</button><button data-mood="🙂">🙂</button><button data-mood="😐">😐</button><button data-mood="😕">😕</button><button data-mood="😣">😣</button></div><textarea id="moodNote" placeholder="Vill du skriva något om dagen?"></textarea><button class="primary" id="saveMood">Spara humör</button><p class="muted" id="moodStatus"></p></div>
+<div class="card"><h2>Egna trackers</h2><p class="muted">Skriv en vana eller sak du vill följa över tid.</p><div class="formgrid"><input id="customTracker" placeholder="Namn på tracker"><button class="soft" id="addTracker">Lägg till</button></div><div id="customTrackers"></div></div></section>
+<section id="diary" class="page"><div class="card"><p class="eyebrow">DINA TANKAR OCH MINNEN</p><h2>Dagbok</h2><label>Datum<input type="date" id="diaryDate"></label><textarea id="diaryText" rows="8" placeholder="Vad hände idag? Vad vill du komma ihåg?"></textarea><button class="primary" id="saveDiary">Spara anteckning</button><div id="diaryStatus" class="muted"></div></div><div class="card"><h3>Tidigare anteckningar</h3><div id="diaryList"></div></div></section>
+<section id="stats" class="page"><div class="card"><p class="eyebrow">SMÅ STEG RÄKNAS</p><h2>Din statistik</h2><div class="grid two"><div><p class="eyebrow">TOTAL XP</p><h2 id="totalXp">0</h2></div><div><p class="eyebrow">AKTIVITETER</p><h2 id="totalEntries">0</h2></div></div><h3>Tid per aktivitet</h3><div id="activityStats" class="empty">Registrera aktiviteter för att se statistik här.</div></div><div class="card"><h3>Data och säkerhetskopia</h3><p class="muted">Dina uppgifter sparas i webbläsaren på den här enheten. Exportera en säkerhetskopia ibland.</p><button class="soft" id="exportData">Exportera mina data</button><label class="importLabel">Importera säkerhetskopia<input type="file" id="importData" accept="application/json"></label></div></section>
+</main>
+<footer>My 2027 Planner · Gjord för att passa din vardag ♡</footer>
+<script src="app.js"></script>
+</body></html>
