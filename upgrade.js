@@ -1,95 +1,132 @@
-/* My Planner v2: tracker controls, quick water amounts and decorative illustration.
-   Existing planner data remains under the original storage key. */
+/* My Planner – blob companion and glass-based water tracker.
+   Keeps all planner data in the original my2027planner-v1 storage key. */
 (() => {
-  const VIS_KEY = 'my2027planner-tracker-visibility-v2';
-  const defaults = { water: true, sleep: true, mood: true };
-  let visibility = { ...defaults };
-  try { visibility = { ...defaults, ...JSON.parse(localStorage.getItem(VIS_KEY) || '{}') }; } catch {}
   const $ = id => document.getElementById(id);
-  const cards = [...document.querySelectorAll('#trackers > .card')];
-  const builtIn = {};
-  cards.forEach(card => {
-    const heading = card.querySelector('h2');
-    const key = heading?.textContent.trim().toLowerCase();
-    if (['vatten','sömn','humör'].includes(key)) {
-      const id = key === 'vatten' ? 'water' : key === 'sömn' ? 'sleep' : 'mood';
-      builtIn[id] = card;
-      card.dataset.builtinTracker = id;
-    }
-  });
+  const style = document.createElement('style');
+  style.textContent = `
+    .mini-girl.blob-host { width:150px!important;height:150px!important;display:grid!important;place-items:center; }
+    .blob-companion { width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 8px #b9879140); }
+    #avatar.blob-avatar { width:190px!important;height:190px!important;position:relative!important;background:transparent!important;box-shadow:none!important;border:0!important; }
+    #avatar.blob-avatar > *:not(svg) { display:none!important; }
+    .blob-water-actions {display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+    .blob-water-actions button {border:0;border-radius:22px;padding:12px 18px;background:#f2dce7;color:#714c60;font-weight:700;font-size:15px}
+    .blob-water-actions button:active {transform:scale(.97)}
+    .tracker-manager {margin-top:14px}
+    .tracker-toggles {display:flex;gap:10px;flex-wrap:wrap}
+    .tracker-toggle {display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:18px;background:#f7eaf0}
+    .tracker-hidden {display:none!important}
+    .glass-total {font-size:clamp(28px,7vw,42px);font-weight:800;color:#9a6682}
+    .blob-color-choices {display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
+    .blob-color-choices button {width:35px;height:35px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #d8b8c8}
+    .blob-color-choices button[aria-pressed="true"] {box-shadow:0 0 0 3px #a96f91}
+  `;
+  document.head.appendChild(style);
 
-  // More convenient water quick-add buttons; the existing custom amount field still works.
-  const waterCard = builtIn.water;
-  if (waterCard && !waterCard.querySelector('.water-quick-add')) {
-    const quick = document.createElement('div');
-    quick.className = 'water-quick-add';
-    quick.innerHTML = '<span>Snabbval</span><button type="button" data-ml="250">+250 ml</button><button type="button" data-ml="500">+500 ml</button>';
-    const amount = $('waterAmount');
-    const add = $('addWater');
-    add?.parentNode.insertBefore(quick, add);
-    quick.addEventListener('click', event => {
-      const button = event.target.closest('button[data-ml]');
-      if (!button || !amount || !add) return;
-      amount.value = button.dataset.ml;
+  const blobSvg = (color='#e9b5c8') => `
+    <svg class="blob-companion" viewBox="0 0 180 180" role="img" aria-label="Rund liten kompis med stora ögon">
+      <ellipse cx="90" cy="158" rx="53" ry="8" fill="#b9879140"/>
+      <path d="M90 24 C50 17 24 48 27 91 C29 132 55 151 90 151 C126 151 152 128 153 91 C155 49 129 17 90 24Z" fill="${color}"/>
+      <path d="M48 54 Q34 29 55 24 Q68 22 75 40 Q90 28 105 40 Q119 21 133 31 Q145 43 128 59" fill="${color}"/>
+      <ellipse cx="67" cy="83" rx="10" ry="15" fill="white"/><ellipse cx="112" cy="83" rx="10" ry="15" fill="white"/>
+      <ellipse cx="69" cy="86" rx="5" ry="9" fill="#493b4b"/><ellipse cx="114" cy="86" rx="5" ry="9" fill="#493b4b"/>
+      <circle cx="71" cy="81" r="2.8" fill="white"/><circle cx="116" cy="81" r="2.8" fill="white"/>
+      <path d="M82 108 Q90 116 99 108" fill="none" stroke="#925d76" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="51" cy="105" rx="10" ry="5" fill="#e88fa9" opacity=".55"/><ellipse cx="129" cy="105" rx="10" ry="5" fill="#e88fa9" opacity=".55"/>
+      <path d="M30 116 Q13 124 18 139 Q29 144 40 127 M150 116 Q167 124 162 139 Q151 144 140 127" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"/>
+      <path d="M90 18 Q75 2 68 14 Q65 27 88 31 Q83 19 90 18Z" fill="#f3d9a8"/>
+      <path d="M91 18 Q106 2 113 14 Q116 27 93 31 Q98 19 91 18Z" fill="#f3d9a8"/>
+      <circle cx="90" cy="23" r="5" fill="#fff0d6"/>
+    </svg>`;
+
+  // Replace the small dashboard character and the customizable avatar preview.
+  const mini = document.querySelector('.mini-girl');
+  if (mini) { mini.classList.add('blob-host'); mini.innerHTML = blobSvg(); }
+  const avatar = $('avatar');
+  if (avatar) { avatar.classList.add('blob-avatar'); avatar.innerHTML = blobSvg(); }
+
+  // Reuse the existing colour choices, but present them as blob colours.
+  const hair = $('hairChoices');
+  if (hair) {
+    const group = hair.closest('.choice-group');
+    const heading = group?.querySelector('b');
+    if (heading) heading.textContent = 'Färg på kompisen';
+    const colors = [
+      ['#e9b5c8','Rosa'],['#c7b5e5','Lavendel'],['#b9d8ce','Mint'],['#f0d7a8','Vanilj']
+    ];
+    hair.innerHTML = '<div class="blob-color-choices">'+colors.map(([c,n],i)=>
+      `<button type="button" data-blob-color="${c}" aria-label="${n}" title="${n}" style="background:${c}" aria-pressed="${i===0}"></button>`
+    ).join('')+'</div>';
+    hair.addEventListener('click', e => {
+      const b=e.target.closest('[data-blob-color]'); if(!b)return;
+      const svg=blobSvg(b.dataset.blobColor);
+      if(avatar) avatar.innerHTML=svg;
+      if(mini) mini.innerHTML=blobSvg(b.dataset.blobColor);
+      hair.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    });
+  }
+  const dress = $('dressChoices')?.closest('.choice-group');
+  if (dress) dress.classList.add('tracker-hidden');
+  const accessory = $('accessoryChoices')?.closest('.choice-group');
+  if (accessory) accessory.classList.add('tracker-hidden');
+
+  // Glass-based water controls; internal storage remains in ml for compatibility.
+  const waterCard = $('waterTotal')?.closest('.card');
+  const amount = $('waterAmount'), goal = $('waterGoal'), add = $('addWater');
+  if (waterCard && amount && add && !waterCard.querySelector('.blob-water-actions')) {
+    amount.closest('label')?.classList.add('tracker-hidden');
+    goal?.closest('label')?.classList.add('tracker-hidden');
+    if (goal) goal.value = '';
+    add.classList.add('tracker-hidden');
+    const total = $('waterTotal');
+    total.classList.add('glass-total');
+    total.textContent = '0 glas';
+    const actions = document.createElement('div');
+    actions.className='blob-water-actions';
+    actions.innerHTML='<button type="button" data-glasses="1">＋ 1 glas</button><button type="button" data-glasses="2">＋ 2 glas</button>';
+    total.after(actions);
+    actions.addEventListener('click',e=>{
+      const b=e.target.closest('[data-glasses]'); if(!b)return;
+      amount.value=String(Number(b.dataset.glasses)*250);
       add.click();
     });
-    const label = amount?.closest('label');
-    if (label) label.firstChild.textContent = 'Egen mängd (ml)';
-  }
-
-  // Tracker manager is always visible, even when individual cards are hidden.
-  const manager = document.createElement('div');
-  manager.className = 'card tracker-manager';
-  manager.innerHTML = '<div class="tracker-manager-heading"><div><p class="eyebrow">DU BESTÄMMER</p><h2>Hantera trackers</h2></div><span aria-hidden="true">🌷</span></div><p class="muted">Välj vilka trackers som ska synas. Det du redan har registrerat finns kvar även när du döljer en tracker.</p><div class="tracker-toggles"></div>';
-  const customCard = cards.find(card => card.querySelector('#customTrackers'));
-  if (customCard) customCard.after(manager);
-  const toggleBox = manager.querySelector('.tracker-toggles');
-  const labels = {water:'💧 Vatten',sleep:'🌙 Sömn',mood:'🌸 Humör'};
-  function renderVisibility() {
-    Object.entries(builtIn).forEach(([key, card]) => {
-      card.classList.toggle('tracker-hidden', !visibility[key]);
+    const observer = new MutationObserver(()=>{
+      const ml=Number((total.textContent||'').replace(/[^\d]/g,''))||0;
+      const display=`${Math.floor(ml/250)} glas`;
+      if(total.textContent!==display) total.textContent=display;
     });
-    toggleBox.innerHTML = Object.entries(labels).map(([key,label]) =>
-      `<label class="tracker-toggle"><span>${label}</span><input type="checkbox" data-visibility="${key}" ${visibility[key] ? 'checked' : ''}><i aria-hidden="true"></i></label>`
-    ).join('');
+    observer.observe(total,{childList:true,characterData:true,subtree:true});
+    const progress=$('waterProgress'); if(progress) progress.textContent='Ett glas räknas som ungefär 250 ml.';
   }
-  toggleBox.addEventListener('change', event => {
-    const key = event.target.dataset.visibility;
-    if (!key) return;
-    visibility[key] = event.target.checked;
-    localStorage.setItem(VIS_KEY, JSON.stringify(visibility));
-    renderVisibility();
+
+  // Show/hide the built-in trackers without deleting their history.
+  const cards=[...document.querySelectorAll('#trackers > .card')];
+  const builtIn={};
+  cards.forEach(card=>{
+    const key=card.querySelector('h2')?.textContent.trim().toLowerCase();
+    if(key==='vatten')builtIn.water=card;
+    if(key==='sömn')builtIn.sleep=card;
+    if(key==='humör')builtIn.mood=card;
   });
-  renderVisibility();
-
-  // Replace the simple dashboard doodle with a small original vector illustration.
-  const mini = document.querySelector('.mini-girl');
-  if (mini) {
-    mini.classList.add('illustrated-girl');
-    mini.innerHTML = `<svg viewBox="0 0 180 190" role="img" aria-label="Illustrerad liten flicka med rosett och rosa klänning">
-      <ellipse cx="92" cy="177" rx="57" ry="8" fill="#b9879140"/>
-      <path d="M47 75Q35 18 91 15Q151 14 143 84L137 137Q128 155 119 133L119 72Z" fill="#70483f"/>
-      <path d="M55 76Q50 37 91 31Q130 30 134 76L127 104Q117 125 90 124Q61 119 55 76" fill="#f5d6c6"/>
-      <path d="M49 73Q38 22 89 15Q140 12 145 72Q127 52 112 46Q87 67 53 60Z" fill="#70483f"/>
-      <path d="M52 72Q43 102 57 128Q67 144 72 120L68 78Z" fill="#70483f"/>
-      <path d="M130 67Q145 91 132 126Q124 143 117 120L121 76Z" fill="#70483f"/>
-      <ellipse cx="76" cy="79" rx="3.5" ry="4.5" fill="#60413d"/><ellipse cx="106" cy="79" rx="3.5" ry="4.5" fill="#60413d"/>
-      <path d="M84 94Q91 100 99 94" fill="none" stroke="#b56f76" stroke-width="2.8" stroke-linecap="round"/>
-      <ellipse cx="66" cy="91" rx="8" ry="4" fill="#ed9da5" opacity=".45"/><ellipse cx="116" cy="91" rx="8" ry="4" fill="#ed9da5" opacity=".45"/>
-      <path d="M85 114Q64 111 53 131L35 172Q90 187 145 172L126 131Q116 111 96 114Z" fill="#e9aebc"/>
-      <path d="M54 132Q90 148 126 132L140 174Q90 190 40 174Z" fill="#f2c5cf"/>
-      <path d="M81 116L91 133L101 116" fill="#fff3f1"/>
-      <path d="M90 21Q67 0 61 19Q58 35 86 39Q75 20 90 21Z" fill="#d98ea5"/>
-      <path d="M91 21Q111 -1 121 18Q125 34 95 39Q105 20 91 21Z" fill="#d98ea5"/>
-      <circle cx="91" cy="29" r="6" fill="#f5c5ce"/>
-      <path d="M22 42q-10 -12 -18 0q8 11 18 0m0 0q10 -12 18 0q-8 11 -18 0" fill="#e9b5c1"/>
-      <path d="M156 58q-10 -12 -18 0q8 11 18 0m0 0q10 -12 18 0q-8 11 -18 0" fill="#e9b5c1"/>
-      <circle cx="21" cy="42" r="3" fill="#fff5ed"/><circle cx="156" cy="58" r="3" fill="#fff5ed"/>
-      <path d="M25 151q-8 -15 -16 -2q-4 12 16 17q20 -5 16 -17q-8 -13 -16 2" fill="#dca3ae"/>
-      <path d="M155 139q-8 -15 -16 -2q-4 12 16 17q20 -5 16 -17q-8 -13 -16 2" fill="#dca3ae"/>
-    </svg>`;
+  const visibilityKey='my2027planner-tracker-visibility-v3';
+  const defaults={water:true,sleep:true,mood:true};
+  let visibility={...defaults};
+  try{visibility={...defaults,...JSON.parse(localStorage.getItem(visibilityKey)||'{}')}}catch{}
+  const manager=document.createElement('div');
+  manager.className='card tracker-manager';
+  manager.innerHTML='<p class="eyebrow">DU BESTÄMMER</p><h2>Visa eller dölj trackers</h2><p class="muted">Dina tidigare registreringar finns kvar även när du döljer en tracker.</p><div class="tracker-toggles"></div>';
+  const custom=cards.find(c=>c.querySelector('#customTrackers'));
+  if(custom)custom.after(manager);
+  const toggles=manager.querySelector('.tracker-toggles');
+  const labels={water:'💧 Vatten',sleep:'🌙 Sömn',mood:'🌸 Humör'};
+  function render(){
+    Object.entries(builtIn).forEach(([k,card])=>card.classList.toggle('tracker-hidden',!visibility[k]));
+    toggles.innerHTML=Object.entries(labels).map(([k,label])=>`<label class="tracker-toggle">${label}<input type="checkbox" data-key="${k}" ${visibility[k]?'checked':''}></label>`).join('');
   }
-
-  // Gentle decorative details around the hero without changing the app's navigation or data.
+  toggles.addEventListener('change',e=>{
+    const k=e.target.dataset.key;if(!k)return;
+    visibility[k]=e.target.checked;
+    localStorage.setItem(visibilityKey,JSON.stringify(visibility));render();
+  });
+  render();
   document.querySelector('.hero')?.classList.add('storybook-hero');
 })();
