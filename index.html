@@ -11,6 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>My Planner</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="upgrade.css">
 </head>
 <body>
 <header class="topbar">
@@ -51,7 +52,6 @@
   <div class="card" id="recentWidget"><div class="section-head"><h3>Det här har du gjort</h3><span class="muted" id="entryCount">0 poster</span></div><div id="recentActivities" class="empty">Inget registrerat ännu.</div></div>
   <div class="card" id="upcomingWidget"><h3>På gång</h3><div id="upcoming"></div></div>
 </section>
-
 <section id="calendar" class="page">
   <div class="card">
     <div class="calendar-controls"><button class="soft" id="prevMonth">‹</button><div><h2 id="monthTitle"></h2><label class="year-select">År <select id="yearSelect"></select></label></div><button class="soft" id="nextMonth">›</button></div>
@@ -60,7 +60,6 @@
     <div id="selectedDay" class="selected-day"></div>
   </div>
 </section>
-
 <section id="study" class="page">
   <div class="card"><p class="eyebrow">SKOLA UTAN ONÖDIG STRESS</p><h2>Studieplan</h2><p class="muted">Lägg in prov och dela upp pluggandet i mindre delar. Förslagen går alltid att ändra.</p>
     <label>Ämne<input id="subject" placeholder="t.ex. Biologi"></label>
@@ -69,14 +68,12 @@
     <button class="primary" id="addExam">Skapa studieplan</button>
   </div><div id="examList"></div>
 </section>
-
 <section id="trackers" class="page">
-  <div class="card"><h2>Vatten</h2><p class="muted">Registrera om du vill. Dagsmål är helt valfritt.</p><div class="big-number" id="waterTotal">0 ml</div><div class="form-grid"><label>Mängd (ml)<input type="number" id="waterAmount" placeholder="250"></label><label>Dagsmål (valfritt)<input type="number" id="waterGoal" placeholder="Inget mål"></label></div><button class="primary" id="addWater">Lägg till vatten</button><p class="muted" id="waterProgress"></p></div>
+  <div class="card"><h2>Vatten</h2><p class="muted">Registrera om du vill. Dagsmål är helt valfritt.</p><div class="big-number" id="waterTotal">0 ml</div><div class="form-grid"><label>Mängd (ml)<input type="number" id="waterAmount" placeholder="Egen mängd, t.ex. 400"></label><label>Dagsmål (valfritt)<input type="number" id="waterGoal" placeholder="Inget mål"></label></div><button class="primary" id="addWater">Lägg till vatten</button><p class="muted" id="waterProgress"></p></div>
   <div class="card"><h2>Sömn</h2><div class="form-grid"><label>Läggdags<input type="time" id="bedtime"></label><label>Vaknade<input type="time" id="waketime"></label></div><label>Hur kändes sömnen?<select id="sleepQuality"><option>Sådär</option><option>Okej</option><option>Bra</option><option>Jättebra</option></select></label><button class="primary" id="saveSleep">Spara sömn</button><p class="muted" id="sleepStatus"></p></div>
   <div class="card"><h2>Humör</h2><p class="muted">Hur känns dagen?</p><div class="moods" id="moods"><button data-mood="😊">😊</button><button data-mood="🙂">🙂</button><button data-mood="😐">😐</button><button data-mood="😕">😕</button><button data-mood="😣">😣</button></div><textarea id="moodNote" placeholder="Anteckning (valfritt)"></textarea><button class="primary" id="saveMood">Spara humör</button><p class="muted" id="moodStatus"></p></div>
   <div class="card"><h2>Egna trackers</h2><p class="muted">Skapa egna saker att följa. Du kan dölja dem utan att historiken försvinner.</p><div class="inline-form"><input id="customTracker" placeholder="Namn på tracker"><button class="soft" id="addTracker">Lägg till</button></div><div id="customTrackers"></div></div>
 </section>
-
 <section id="figure" class="page">
   <div class="card figure-card"><p class="eyebrow">DIN LILLA KOMPIS I PLANNER-VÄRLDEN</p><h2>Min figur</h2>
     <div class="avatar-stage"><div class="avatar" id="avatar"><div class="avatar-hair"></div><div class="avatar-head"><span class="eyes">●　●</span><span class="mouth">⌣</span></div><div class="avatar-bow">✿</div><div class="avatar-dress"></div><div class="avatar-legs"></div></div><div class="sparkle">✧　♡　✧</div></div>
@@ -88,7 +85,6 @@
     <div class="room-box"><h3>Hennes lilla rum</h3><p class="muted">Dekorationer låses upp när du samlar XP – utan tidsgränser eller krav.</p><div class="room-items" id="roomItems"></div></div>
   </div>
 </section>
-
 <section id="projects" class="page">
   <div class="card"><h2>Projekt & mål</h2><p class="muted">Samla sådant du vill göra, lära dig eller komma ihåg.</p>
     <div class="segmented"><button class="active" data-kind="project">Mina projekt</button><button data-kind="goal">Mina mål</button></div>
@@ -96,12 +92,10 @@
     <button class="primary" id="addProject">Lägg till</button>
   </div><div id="projectList"></div>
 </section>
-
 <section id="stats" class="page">
   <div class="card"><p class="eyebrow">SMÅ STEG RÄKNAS</p><h2>Din statistik</h2><label>Visa statistik för<select id="statsYear"><option value="all">Alla år</option></select></label><div class="dashboard-grid"><div><p class="eyebrow">TOTAL XP</p><h2 id="totalXp">0</h2></div><div><p class="eyebrow">AKTIVITETER</p><h2 id="totalEntries">0</h2></div></div><h3>Tid per aktivitet</h3><div id="activityStats" class="empty"></div></div>
   <div class="card"><h3>Data och säkerhetskopia</h3><p class="muted">Dina uppgifter sparas i webbläsaren på den här enheten. Exportera en säkerhetskopia ibland.</p><button class="soft" id="exportData">Exportera mina data</button><label class="importLabel">Importera säkerhetskopia<input type="file" id="importData" accept="application/json"></label></div>
 </section>
-
 <section id="settings" class="page">
   <div class="card"><p class="eyebrow">GÖR PLANNER-APPEN TILL DIN</p><h2>Inställningar</h2><h3>Färgtema</h3><div class="theme-grid" id="themeChoices">
     <button data-theme="rose" class="theme-choice selected"><i style="background:#e8bfc5"></i>Rosa</button>
@@ -117,4 +111,5 @@
 </main>
 <footer>My Planner · Gjord för att passa din vardag ♡</footer>
 <script src="app.js"></script>
+<script src="upgrade.js"></script>
 </body></html>
