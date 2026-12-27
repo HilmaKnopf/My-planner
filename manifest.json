@@ -1,10 +1,10 @@
 {
-  "name": "My 2027 Planner",
+  "name": "My Planner",
   "short_name": "My Planner",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f7f1ed",
-  "theme_color": "#f5eee9",
+  "background_color": "#f8eeee",
+  "theme_color": "#f6e5e5",
   "icons": [
     {
       "src": "icon.svg",
