@@ -1,16 +1,9 @@
 {
-  "name": "My Planner",
-  "short_name": "My Planner",
+  "name": "Lunora",
+  "short_name": "Lunora",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f8eeee",
-  "theme_color": "#f6e5e5",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "background_color": "#191b2a",
+  "theme_color": "#191b2a",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
