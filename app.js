@@ -4,6 +4,7 @@ const KEY='lunora-v2';
 const blank=()=>({tasks:[],habits:[],goals:[],books:[],events:[],stars:0});
 let data;try{data={...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{data=blank()}
 data.events=data.events||[];
+data.water=data.water||{goal:6,days:{}};
 // Migrate entries from the earlier simple Lunora version.
 data.habits=(data.habits||[]).map(h=>typeof h==='string'?{id:crypto.randomUUID(),title:h,checks:{}}:{...h,checks:h.checks||{}});
 data.goals=(data.goals||[]).map(g=>typeof g==='string'?{id:crypto.randomUUID(),title:g.split(' – ')[0]||g,steps:g.includes(' – ')?[{id:crypto.randomUUID(),title:g.split(' – ').slice(1).join(' – '),done:false}]:[]}:{...g,steps:g.steps||[]});
@@ -64,6 +65,19 @@ $('bookForm').onsubmit=e=>{e.preventDefault();data.books.push({title:$('bookTitl
 function renderBooks(){$('shelf').innerHTML=data.books.map(b=>`<div class="book" title="${esc(b.author)}">${esc(b.title)}<small>${esc(b.status)}</small></div>`).join('')||'<p class="muted">Din bokhylla är tom än så länge.</p>'}
 function renderHome(){let d=today();$('todayLabel').textContent=fmt(d);renderAgenda(d,'homeAgenda');let tasks=data.tasks.filter(t=>t.date===d);$('homeTasks').innerHTML=tasks.length?tasks.map(t=>`<label class="task-line"><input type="checkbox" data-home-task="${t.id}" ${t.done?'checked':''}><span>${esc(t.title)} ${t.start?`<small>${t.start}–${t.end}</small>`:''}</span></label>`).join(''):'<p class="muted">Inga uppgifter för idag.</p>';$('homeTasks').querySelectorAll('[data-home-task]').forEach(c=>c.onchange=()=>{let t=data.tasks.find(x=>x.id===c.dataset.homeTask);t.done=c.checked;if(c.checked)stars(3);else save();render()});$('doneToday').textContent=data.tasks.filter(t=>t.date===d&&t.done).length;$('habitsToday').textContent=data.habits.filter(h=>h.checks?.[d]).length}
 function renderProgress(){$('progressStars').textContent=data.stars;$('totalDone').textContent=data.tasks.filter(t=>t.done).length;let start=startWeek(new Date()),vals=Array.from({length:7},(_,i)=>{let k=dateKey(addDays(start,i));return data.tasks.filter(t=>t.date===k&&t.done).length});let max=Math.max(1,...vals);$('weeklyStats').innerHTML=vals.map((v,i)=>`<div class="bar-col"><div class="bar" style="--h:${Math.max(4,v/max*65)}px"></div>${weekNames[(i+1)%7]}<br>${v}</div>`).join('')}
-function render(){ $('stars').textContent=data.stars;renderHome();renderCalendar();renderEvents();renderHabits();renderGoals();renderBooks();renderProgress();save()}
+
+function waterToday(){data.water.days=data.water.days||{};return Number(data.water.days[today()]||0)}
+function renderWater(){
+ const count=waterToday(),goal=Number(data.water.goal||6);
+ $('waterCount').textContent=count;$('waterGoalLabel').textContent=`av ${goal} glas`;
+ $('waterGoal').value=String(goal);
+ $('waterGlasses').innerHTML=Array.from({length:goal},(_,i)=>`<span class="glass-icon ${i<count?'filled':''}">🥛</span>`).join('');
+ $('waterProgress').textContent=count>=goal?'Du har nått ditt mål för idag! Fint jobbat. ✦':`${Math.max(0,goal-count)} glas kvar till dagens mål.`;
+}
+$('addGlass').onclick=()=>{data.water.days[today()]=waterToday()+1;save();renderWater();toast('Ett glas till! 💧')};
+$('removeGlass').onclick=()=>{data.water.days[today()]=Math.max(0,waterToday()-1);save();renderWater()};
+$('waterGoal').onchange=()=>{data.water.goal=Number($('waterGoal').value);save();renderWater()};
+
+function render(){ $('stars').textContent=data.stars;renderHome();renderCalendar();renderEvents();renderHabits();renderWater();renderGoals();renderBooks();renderProgress();save()}
 render();
 })();

@@ -64,6 +64,16 @@
 
 <section id="habits" class="page">
   <small>SMÅ SAKER SOM BYGGER VARDAGEN</small><h2>Vanor</h2>
+  <article class="water-card">
+    <div class="water-heading"><div><small>DAGENS VATTEN</small><h3>Fyll på med ett glas i taget</h3></div><span class="water-drop">💧</span></div>
+    <div class="water-count"><strong id="waterCount">0</strong><span id="waterGoalLabel">av 6 glas</span></div>
+    <div class="water-glasses" id="waterGlasses"></div>
+    <div class="water-actions"><button type="button" class="primary" id="addGlass">＋ Ett glas</button><button type="button" class="soft" id="removeGlass">− Ta bort</button></div>
+    <label class="goal-setting">Ditt dagliga mål
+      <select id="waterGoal"><option value="4">4 glas</option><option value="5">5 glas</option><option value="6">6 glas</option><option value="7">7 glas</option><option value="8">8 glas</option><option value="9">9 glas</option><option value="10">10 glas</option><option value="12">12 glas</option></select>
+    </label>
+    <p class="muted" id="waterProgress">Varje glas räknas som ett steg mot ditt mål.</p>
+  </article>
   <article><form id="habitForm" class="inline-form"><input id="habitTitle" required maxlength="60" placeholder="Till exempel läsa 10 minuter"><button class="primary">Lägg till</button></form></article>
   <div id="habitList"></div>
 </section>
