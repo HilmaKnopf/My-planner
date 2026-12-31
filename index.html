@@ -1,1 +1,96 @@
-<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#19172b"><link rel="stylesheet" href="style.css"><title>Lunora</title></head><body><header><small>DIN MAGISKA PLANNER</small><h1>Lunora ✧</h1></header><main><section id="home" class="page active"><div class="hero"><small>VÄLKOMMEN TILLBAKA</small><h2>Små steg kan bli något magiskt.</h2><div class="crystal"></div></div><h2>Idag</h2><article><h3>Dina uppgifter</h3><div id="today"></div></article><article>Stjärnor: <b id="stars">0</b> ✦</article></section><section id="garden" class="page"><h2>Den magiska trädgården</h2><p>Varje litet steg hjälper något att växa.</p><div class="garden"><i>✿</i><i>✧</i><i>✿</i></div><article>Din stjärnsamling: <b id="gardenStars">0</b> ✦</article></section><section id="planner" class="page"><h2>Planering</h2><article><form id="taskForm"><label>Uppgift<input id="task" required placeholder="Vad vill du få gjort?"></label><label>Dag<input id="date" type="date" required></label><button>Lägg till</button></form></article><article><h3>Alla uppgifter</h3><div id="all"></div></article></section><section id="habits" class="page"><h2>Vanor</h2><article><form id="habitForm"><label>Ny vana<input id="habit" required></label><button>Lägg till vana</button></form><div id="habits"></div></article></section><section id="goals" class="page"><h2>Mål & bokhylla</h2><article><form id="goalForm"><label>Mål<input id="goal" required></label><label>Första lilla steget<input id="step"></label><button>Skapa mål</button></form><div id="goals"></div></article><article><h3>Bokhylla</h3><form id="bookForm"><label>Boktitel<input id="book" required></label><label>Författare<input id="author"></label><button>Ställ i bokhyllan</button></form><div id="shelf"></div></article></section></main><nav><button data-page="home">⌂<small>Hem</small></button><button data-page="garden">♧<small>Trädgård</small></button><button data-page="planner" class="gem">✧</button><button data-page="habits">✦<small>Vanor</small></button><button data-page="goals">◎<small>Mål</small></button></nav><div id="celebrate"><div><h2>Bra gjort! ✦</h2><p id="message"></p><button id="close">Fortsätt</button></div></div><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191b2a">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<title>Lunora</title>
+</head>
+<body>
+<header class="top">
+  <div><small>DIN MAGISKA PLANNER</small><h1>Lunora <span>✧</span></h1></div>
+  <div class="star-pill">✦ <b id="stars">0</b></div>
+</header>
+<main>
+<section id="home" class="page active">
+  <div class="hero"><small>VÄLKOMMEN TILLBAKA</small><h2>Små steg kan bli något magiskt.</h2><p>En sak i taget räcker.</p><div class="crystal">✧</div></div>
+  <h2>Idag · <span id="todayLabel"></span></h2>
+  <div class="stats-row"><article><small>Uppgifter klara</small><strong id="doneToday">0</strong></article><article><small>Vanor klara</small><strong id="habitsToday">0</strong></article></div>
+  <article><h3>Dagens schema</h3><div id="homeAgenda" class="agenda"></div></article>
+  <article><h3>Dina uppgifter</h3><div id="homeTasks"></div></article>
+  <button class="primary" data-page="calendar">Öppna kalendern</button>
+</section>
+
+<section id="calendar" class="page">
+  <div class="section-head"><div><small>DIN PLANERING</small><h2>Kalender</h2></div><button class="soft" id="todayBtn">Idag</button></div>
+  <div class="calendar-controls"><button id="prevPeriod" aria-label="Föregående">‹</button><strong id="periodTitle"></strong><button id="nextPeriod" aria-label="Nästa">›</button></div>
+  <div class="view-switch"><button data-view="month" class="selected">Månad</button><button data-view="week">Vecka</button><button data-view="day">Dag</button></div>
+  <div id="calendarGrid"></div>
+  <article><h3 id="selectedDateTitle">Vald dag</h3><div id="dayAgenda" class="agenda"></div></article>
+  <article><h3>Lägg till uppgift</h3>
+    <form id="taskForm" class="form-grid">
+      <label class="wide">Vad behöver du göra?<input id="taskTitle" required maxlength="100" placeholder="Till exempel plugga spanska"></label>
+      <label>Datum<input id="taskDate" type="date" required></label>
+      <label>Ungefärlig tid<select id="taskDuration"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 timme</option><option value="90">1,5 timme</option><option value="120">2 timmar</option></select></label>
+      <label class="wide">Senast klar (valfritt)<input id="taskDeadline" type="date"></label>
+      <button class="primary wide">Lägg till uppgift</button>
+    </form>
+  </article>
+  <article><h3>Planera ledig tid</h3><p class="muted">Lunora placerar uppgifter utan schemalagd tid i lediga luckor och undviker dina skoltider och aktiviteter.</p>
+    <div class="form-grid"><label>Planera mellan<input type="time" id="planStart" value="15:30"></label><label>och<input type="time" id="planEnd" value="21:00"></label><button class="primary wide" id="autoPlan">Hitta tider åt mina uppgifter</button></div>
+    <p id="planMessage" class="muted"></p>
+  </article>
+</section>
+
+<section id="schedule" class="page">
+  <small>DET SOM ÄR BOKAT</small><h2>Skola & aktiviteter</h2>
+  <p class="muted">Lägg in sådant som Lunora ska planera runt. Veckoscheman upprepas automatiskt.</p>
+  <article><h3>Lägg till i schemat</h3>
+    <form id="eventForm" class="form-grid">
+      <label class="wide">Namn<input id="eventTitle" required maxlength="80" placeholder="Skola, orientering, musikskola..."></label>
+      <label>Typ<select id="eventType"><option value="school">Skola</option><option value="activity">Aktivitet</option><option value="other">Annat</option></select></label>
+      <label>Upprepas<select id="eventRepeat"><option value="weekly">Varje vecka</option><option value="once">Bara en gång</option></select></label>
+      <label>Dag<select id="eventDay"><option value="1">Måndag</option><option value="2">Tisdag</option><option value="3">Onsdag</option><option value="4">Torsdag</option><option value="5">Fredag</option><option value="6">Lördag</option><option value="0">Söndag</option></select></label>
+      <label>Datum (engångs)<input id="eventDate" type="date"></label>
+      <label>Från<input id="eventStart" type="time" required value="08:00"></label>
+      <label>Till<input id="eventEnd" type="time" required value="15:00"></label>
+      <button class="primary wide">Spara schema</button>
+    </form>
+  </article>
+  <article><h3>Dina schemalagda tider</h3><div id="eventList"></div></article>
+</section>
+
+<section id="habits" class="page">
+  <small>SMÅ SAKER SOM BYGGER VARDAGEN</small><h2>Vanor</h2>
+  <article><form id="habitForm" class="inline-form"><input id="habitTitle" required maxlength="60" placeholder="Till exempel läsa 10 minuter"><button class="primary">Lägg till</button></form></article>
+  <div id="habitList"></div>
+</section>
+
+<section id="goals" class="page">
+  <small>DITT NÄSTA LILLA STEG</small><h2>Mål</h2>
+  <article><form id="goalForm" class="form-grid"><label class="wide">Vad vill du uppnå?<input id="goalTitle" required maxlength="90" placeholder="Till exempel bli bättre på spanska"></label><label class="wide">Första delsteget<input id="goalStep" maxlength="90" placeholder="Till exempel öva 10 glosor"></label><button class="primary wide">Skapa mål</button></form></article>
+  <div id="goalList"></div>
+  <article><h3>Din bokhylla</h3><form id="bookForm" class="form-grid"><label class="wide">Boktitel<input id="bookTitle" required maxlength="90"></label><label class="wide">Författare<input id="bookAuthor" maxlength="70"></label><label class="wide">Status<select id="bookStatus"><option>Vill läsa</option><option>Läser just nu</option><option>Ut läst</option></select></label><button class="primary wide">Lägg till bok</button></form><div id="shelf" class="shelf"></div></article>
+</section>
+
+<section id="progress" class="page">
+  <small>ALLA SMÅ STEG RÄKNAS</small><h2>Framsteg</h2>
+  <div class="stats-row"><article><small>Stjärnor</small><strong id="progressStars">0</strong></article><article><small>Uppgifter klara</small><strong id="totalDone">0</strong></article></div>
+  <article><h3>Den här veckan</h3><div id="weeklyStats" class="week-bars"></div></article>
+  <article><h3>Din magiska trädgård</h3><p class="muted">Varje genomfört steg hjälper trädgården att växa. Vilodagar tar inte bort dina framsteg.</p><div class="garden"><span>🌱</span><span>🌿</span><span>🌳</span></div></article>
+</section>
+</main>
+<nav>
+<button data-page="home">⌂<small>Hem</small></button>
+<button data-page="calendar">▦<small>Kalender</small></button>
+<button data-page="schedule">◷<small>Schema</small></button>
+<button data-page="habits">✦<small>Vanor</small></button>
+<button data-page="goals">◎<small>Mål</small></button>
+<button data-page="progress">✧<small>Framsteg</small></button>
+</nav>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body></html>
